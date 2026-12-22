@@ -2864,43 +2864,6 @@ function AdminPageContent() {
             )}
           </main>
         </div>
-
-        {/* Institutional Admin Footer */}
-        <footer className="mt-auto border-t border-slate-200 bg-white py-4 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-center sm:text-left">
-              <div className="bg-slate-100 p-1 rounded-md border border-slate-200">
-                <Image
-                  src="/assets/images/logo1.svg"
-                  alt="IIM Logo"
-                  width={28}
-                  height={28}
-                  className="h-5 w-auto object-contain"
-                />
-              </div>
-              <span>
-                © 2025–2026 <strong>The Indian Institute of Metals (IIM) — Bhubaneswar Chapter</strong>. Regional Secretariat: CSIR-IMMT, Bhubaneswar.
-              </span>
-            </div>
-            <div className="flex items-center gap-4 text-[11px] text-slate-400">
-              <span>Affiliated to IIM Head Office, Kolkata</span>
-              <span>•</span>
-              <Link href="/" target="_blank" className="text-primary hover:underline font-semibold flex items-center gap-1">
-                <span>View Public Portal</span>
-                <ExternalLink className="w-3 h-3" />
-              </Link>
-              <span>•</span>
-              <button
-                onClick={handleLogout}
-                className="text-rose-600 hover:text-rose-700 font-bold hover:underline flex items-center gap-1 cursor-pointer"
-                title="Sign Out Session"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Sign Out</span>
-              </button>
-            </div>
-          </div>
-        </footer>
       </div>
 
       {/* ================= MODAL: MEMBER ================= */}
