@@ -1135,14 +1135,14 @@ function AdminPageContent() {
           <div className="px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-700/60 flex items-center justify-between">
             <div className="flex items-center gap-2.5 min-w-0 pr-2">
               <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-primary to-blue-400 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-xs">
-                {(adminUser?.name || 'A').charAt(0).toUpperCase()}
+                S
               </div>
               <div className="flex flex-col min-w-0">
                 <span className="text-xs font-semibold text-white truncate leading-tight">
-                  {adminUser?.name || 'Administrator'}
+                  Super Admin
                 </span>
                 <span className="text-[10px] text-amber-400 font-medium truncate leading-tight">
-                  {adminUser?.role || 'Executive Admin'}
+                  {adminUser?.email || 'Executive Console'}
                 </span>
               </div>
             </div>
@@ -1195,10 +1195,10 @@ function AdminPageContent() {
 
             <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
               <div className="w-5 h-5 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-[10px]">
-                {(adminUser?.name || 'A').charAt(0).toUpperCase()}
+                S
               </div>
               <span className="font-semibold text-slate-800 max-w-[120px] truncate">
-                {adminUser?.name || 'Admin'}
+                Super Admin
               </span>
             </div>
 

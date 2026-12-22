@@ -30,19 +30,25 @@ export async function login(req: NextRequest) {
       return errorResponse('Invalid email or password', 401);
     }
 
+    const displayName = 'Super Admin';
+    if (admin.name !== displayName) {
+      admin.name = displayName;
+      await admin.save();
+    }
+
     const token = generateToken({
       id: admin._id.toString(),
       email: admin.email,
       role: admin.role,
-      name: admin.name,
+      name: displayName,
     });
 
     // Record login in audit trail
     await AuditLog.create({
       adminId: admin._id,
-      adminName: admin.name,
+      adminName: displayName,
       action: 'ADMIN_LOGIN',
-      details: `Admin ${admin.name} logged into secretariat console`,
+      details: `${displayName} logged into secretariat console`,
       ipAddress: req.headers.get('x-forwarded-for') || '127.0.0.1',
     });
 
@@ -51,7 +57,7 @@ export async function login(req: NextRequest) {
         token,
         admin: {
           id: admin._id,
-          name: admin.name,
+          name: displayName,
           email: admin.email,
           role: admin.role,
           designation: admin.designation,

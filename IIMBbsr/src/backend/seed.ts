@@ -29,7 +29,7 @@ export async function seedDatabase() {
       const existing = await Admin.findOne({ email: adminEmail });
       if (!existing) {
         await Admin.create({
-          name: process.env.DEFAULT_ADMIN_NAME || 'Chapter Administrator',
+          name: process.env.DEFAULT_ADMIN_NAME || 'Super Admin',
           email: adminEmail,
           password: await hashPassword(adminPassword),
           role: 'super_admin',
