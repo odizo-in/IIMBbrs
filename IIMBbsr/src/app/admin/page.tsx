@@ -2515,7 +2515,12 @@ function AdminPageContent() {
                     {/* Category Filter Toolbar */}
                     <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
                       <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
-                        {['all', 'Symposium', 'Annual General Meeting', 'Industry Visit', 'Awards Ceremony'].map(
+                        {Array.from(
+                          new Set([
+                            'all',
+                            ...galleryList.map((g) => g.category).filter(Boolean),
+                          ])
+                        ).map(
                           (cat) => (
                             <button
                               key={cat}
@@ -3404,7 +3409,7 @@ function AdminPageContent() {
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-700 truncate">
                         {uploadingNewsFile
-                          ? 'Uploading file to cloud storage...'
+                          ? 'Uploading file to local storage...'
                           : newsUploadedFileName
                           ? `Uploaded: ${newsUploadedFileName}`
                           : newsForm.attachmentPdfUrl
@@ -3501,6 +3506,7 @@ function AdminPageContent() {
                   onChange={(e) => setGalleryForm({ ...galleryForm, category: e.target.value })}
                   className="w-full px-3 py-2 border rounded-xl bg-white"
                 >
+                  <option value="Chapter Gallery">Chapter Gallery</option>
                   <option value="Symposium">Symposium</option>
                   <option value="Foundation Day">Foundation Day</option>
                   <option value="Lectures">Lectures</option>
@@ -3510,7 +3516,7 @@ function AdminPageContent() {
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Photograph (ImageUpload)</label>
+                <label className="block font-semibold text-slate-700 mb-1">Photograph</label>
                 <ImageUpload
                   value={galleryForm.imageUrl}
                   onChange={(url) => setGalleryForm({ ...galleryForm, imageUrl: url })}

@@ -4,6 +4,7 @@ import GalleryGrid from '@/components/GalleryGrid';
 import Footer from '@/components/Footer';
 import connectDB from '@/backend/db';
 import { GalleryItem } from '@/backend/models/GalleryItem';
+import { getLocalGalleryItemById } from '@/backend/utils/localGallery';
 
 interface GalleryDetailPageProps {
   params: Promise<{ id: string }>;
@@ -14,15 +15,25 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: GalleryDetailPageProps): Promise<Metadata> {
   const { id } = await params;
   try {
-    await connectDB();
-    const doc = await GalleryItem.findById(id).lean();
-    if (doc) {
-      return {
-        title: `${doc.title} | Visual Gallery | IIM Bhubaneswar`,
-        description:
-          doc.description ||
-          `Photographic record of ${doc.title} at The Indian Institute of Metals, Bhubaneswar Chapter.`,
-      };
+    if (id.startsWith('local-')) {
+      const localDoc = getLocalGalleryItemById(id);
+      if (localDoc) {
+        return {
+          title: `${localDoc.title} | Visual Gallery | IIM Bhubaneswar`,
+          description: localDoc.description,
+        };
+      }
+    } else {
+      await connectDB();
+      const doc = await GalleryItem.findById(id).lean();
+      if (doc) {
+        return {
+          title: `${doc.title} | Visual Gallery | IIM Bhubaneswar`,
+          description:
+            doc.description ||
+            `Photographic record of ${doc.title} at The Indian Institute of Metals, Bhubaneswar Chapter.`,
+        };
+      }
     }
   } catch {
     // ignore

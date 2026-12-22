@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { UploadCloud, X, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 
@@ -24,7 +24,7 @@ interface ImageUploadProps {
 export default function ImageUpload({
   value,
   onChange,
-  folder = '/iimbbsr',
+  folder = '/uploads',
   label = 'Upload Image',
   className = '',
   accept = 'image/*',
@@ -33,6 +33,10 @@ export default function ImageUpload({
   const [preview, setPreview] = useState<string | undefined>(value);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setPreview(value);
+  }, [value]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -111,7 +115,7 @@ export default function ImageUpload({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={loading}
-              className="px-3 py-1.5 text-xs font-semibold text-white bg-slate-800/90 hover:bg-slate-900 rounded-lg shadow-sm transition"
+              className="px-3 py-1.5 text-xs font-semibold text-white bg-slate-800/90 hover:bg-slate-900 rounded-lg shadow-sm transition cursor-pointer"
             >
               Change
             </button>
@@ -119,7 +123,7 @@ export default function ImageUpload({
               type="button"
               onClick={handleRemove}
               disabled={loading}
-              className="p-1.5 text-white bg-rose-600/90 hover:bg-rose-700 rounded-lg shadow-sm transition"
+              className="p-1.5 text-white bg-rose-600/90 hover:bg-rose-700 rounded-lg shadow-sm transition cursor-pointer"
               title="Remove image"
             >
               <X className="w-4 h-4" />
@@ -138,7 +142,7 @@ export default function ImageUpload({
           {loading ? (
             <>
               <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
-              <p className="text-sm font-medium text-indigo-600">Uploading to ImageKit...</p>
+              <p className="text-sm font-medium text-indigo-600">Uploading file...</p>
             </>
           ) : (
             <>
@@ -167,10 +171,9 @@ export default function ImageUpload({
       {preview && !loading && (
         <div className="mt-1.5 flex items-center gap-1.5 text-xs text-emerald-600">
           <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-          <span>ImageKit URL ready</span>
+          <span>Local file ready</span>
         </div>
       )}
     </div>
   );
 }
-

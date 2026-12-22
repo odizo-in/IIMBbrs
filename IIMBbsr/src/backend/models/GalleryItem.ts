@@ -2,7 +2,7 @@ import mongoose, { Schema, Document, Model } from 'mongoose';
 
 export interface IGalleryItem extends Document {
   title: string;
-  category: 'Symposium' | 'Lectures' | 'Ceremonies' | 'Field Visits' | 'Campus';
+  category: string;
   imageUrl: string;
   description?: string;
   eventDate?: Date;
@@ -21,8 +21,9 @@ const GalleryItemSchema: Schema<IGalleryItem> = new Schema(
     },
     category: {
       type: String,
-      enum: ['Symposium', 'Lectures', 'Ceremonies', 'Field Visits', 'Campus'],
       required: [true, 'Gallery category is required'],
+      trim: true,
+      default: 'Chapter Gallery',
     },
     imageUrl: {
       type: String,
