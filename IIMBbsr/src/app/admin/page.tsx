@@ -14,7 +14,6 @@ import {
   Trash2,
   Edit2,
   Calendar,
-  Image as ImageIcon,
   Newspaper,
   Mail,
   CheckCircle2,
@@ -41,7 +40,6 @@ import {
   Clock,
   Sparkles,
   ArrowUpRight,
-  ZoomIn,
   UploadCloud,
   FileText,
 } from 'lucide-react';
@@ -162,14 +160,6 @@ interface NewsItem {
   isPublished?: boolean;
 }
 
-interface GalleryItem {
-  _id: string;
-  title: string;
-  category: string;
-  imageUrl: string;
-  description?: string;
-}
-
 interface ContactInquiryItem {
   _id: string;
   docketId: string;
@@ -193,7 +183,6 @@ type TabType =
   | 'applications'
   | 'events'
   | 'news'
-  | 'gallery'
   | 'inquiries';
 
 const VALID_TABS: TabType[] = [
@@ -202,7 +191,6 @@ const VALID_TABS: TabType[] = [
   'applications',
   'events',
   'news',
-  'gallery',
   'inquiries',
 ];
 
@@ -304,7 +292,6 @@ function AdminPageContent() {
     { id: 'applications', label: 'Applications', icon: FileCheck },
     { id: 'events', label: 'Events', icon: Calendar },
     { id: 'news', label: 'News & Circulars', icon: Newspaper },
-    { id: 'gallery', label: 'Gallery', icon: ImageIcon },
     { id: 'inquiries', label: 'Inquiries', icon: Mail },
   ];
 
@@ -336,7 +323,6 @@ function AdminPageContent() {
   const [applicationsList, setApplicationsList] = useState<ApplicationItem[]>([]);
   const [eventsList, setEventsList] = useState<EventItem[]>([]);
   const [newsList, setNewsList] = useState<NewsItem[]>([]);
-  const [galleryList, setGalleryList] = useState<GalleryItem[]>([]);
   const [inquiriesList, setInquiriesList] = useState<ContactInquiryItem[]>([]);
 
   // Detail View Pop-up Modal State
@@ -346,7 +332,6 @@ function AdminPageContent() {
     | { type: 'application'; data: ApplicationItem }
     | { type: 'news'; data: NewsItem }
     | { type: 'inquiry'; data: ContactInquiryItem }
-    | { type: 'gallery'; data: GalleryItem }
     | null;
 
   const [viewDetailModal, setViewDetailModal] = useState<DetailViewModalData>(null);
@@ -527,15 +512,6 @@ function AdminPageContent() {
     isPublished: true,
   });
 
-  const [showGalleryModal, setShowGalleryModal] = useState(false);
-  const [editingGalleryId, setEditingGalleryId] = useState<string | null>(null);
-  const [galleryForm, setGalleryForm] = useState({
-    title: '',
-    category: 'Symposium',
-    imageUrl: '',
-    description: '',
-  });
-
   // Fetch data on activeTab or token changes
   useEffect(() => {
     if (!token) return;
@@ -590,10 +566,6 @@ function AdminPageContent() {
           const res = await fetch('/api/news');
           const json = await res.json();
           if (json.success) setNewsList(json.data || []);
-        } else if (activeTab === 'gallery') {
-          const res = await fetch('/api/gallery');
-          const json = await res.json();
-          if (json.success) setGalleryList(json.data || []);
         } else if (activeTab === 'inquiries') {
           const res = await fetch('/api/contact', {
             headers: { Authorization: `Bearer ${token}` },
@@ -929,69 +901,6 @@ function AdminPageContent() {
     }
   };
 
-  // --- CRUD: GALLERY ---
-  const handleOpenGalleryModal = (item?: GalleryItem) => {
-    if (item) {
-      setEditingGalleryId(item._id);
-      setGalleryForm({
-        title: item.title,
-        category: item.category,
-        imageUrl: item.imageUrl,
-        description: item.description || '',
-      });
-    } else {
-      setEditingGalleryId(null);
-      setGalleryForm({
-        title: '',
-        category: 'Symposium',
-        imageUrl: '',
-        description: '',
-      });
-    }
-    setShowGalleryModal(true);
-  };
-
-  const handleSaveGallery = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!galleryForm.imageUrl) {
-      showNotification('error', 'Please upload or provide an image URL.');
-      return;
-    }
-    try {
-      const url = editingGalleryId ? `/api/gallery/${editingGalleryId}` : '/api/gallery';
-      const method = editingGalleryId ? 'PUT' : 'POST';
-      const res = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(galleryForm),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.error || 'Failed to save photograph.');
-      showNotification('success', editingGalleryId ? 'Photo updated successfully!' : 'Photo added to Gallery!');
-      setShowGalleryModal(false);
-      const updated = await fetch('/api/gallery').then((r) => r.json());
-      if (updated.success) setGalleryList(updated.data || []);
-    } catch (err) {
-      showNotification('error', err instanceof Error ? err.message : 'Failed to save.');
-    }
-  };
-
-  const handleDeleteGallery = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this photograph?')) return;
-    try {
-      const res = await fetch(`/api/gallery/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.error || 'Failed to delete photo.');
-      showNotification('success', 'Photograph deleted.');
-      setGalleryList((prev) => prev.filter((item) => item._id !== id));
-    } catch (err) {
-      showNotification('error', err instanceof Error ? err.message : 'Delete failed.');
-    }
-  };
-
   // --- CRUD: INQUIRIES ---
   const handleUpdateInquiryStatus = async (id: string, newStatus: string) => {
     try {
@@ -1227,8 +1136,6 @@ function AdminPageContent() {
                 badgeCount = eventsList.length > 0 ? eventsList.length : null;
               } else if (t.id === 'news') {
                 badgeCount = stats?.totalCirculars ?? (newsList.length > 0 ? newsList.length : null);
-              } else if (t.id === 'gallery') {
-                badgeCount = galleryList.length > 0 ? galleryList.length : null;
               } else if (t.id === 'inquiries') {
                 const unreadCount = inquiriesList.filter((i) => i.status === 'New').length;
                 badgeCount = unreadCount > 0 ? unreadCount : inquiriesList.length > 0 ? inquiriesList.length : null;
@@ -1517,7 +1424,7 @@ function AdminPageContent() {
                     </div>
 
                     {/* Quick Module Jump Cards */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <button
                         onClick={() => handleSwitchTab('applications')}
                         className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-xs hover:border-primary hover:shadow-sm text-left transition flex items-center justify-between group cursor-pointer"
@@ -1549,24 +1456,6 @@ function AdminPageContent() {
                               Portal Dispatches
                             </h4>
                             <p className="text-[11px] text-slate-500">Contact form messages</p>
-                          </div>
-                        </div>
-                        <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-primary group-hover:translate-x-0.5 transition" />
-                      </button>
-
-                      <button
-                        onClick={() => handleSwitchTab('gallery')}
-                        className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-xs hover:border-primary hover:shadow-sm text-left transition flex items-center justify-between group cursor-pointer"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 group-hover:bg-primary group-hover:text-white transition">
-                            <ImageIcon className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <h4 className="font-bold text-xs text-slate-900 group-hover:text-primary transition">
-                              Archival Gallery
-                            </h4>
-                            <p className="text-[11px] text-slate-500">Ceremony &amp; event photos</p>
                           </div>
                         </div>
                         <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-primary group-hover:translate-x-0.5 transition" />
@@ -2483,174 +2372,7 @@ function AdminPageContent() {
                   </div>
                 )}
 
-                {/* ================= TAB 6: GALLERY ================= */}
-                {activeTab === 'gallery' && (
-                  <div className="space-y-5">
-                    {/* Page Header / Action Bar */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-                      <div>
-                        <div className="flex items-center gap-2.5">
-                          <div className="p-2 rounded-xl bg-primary/10 text-primary">
-                            <ImageIcon className="w-5 h-5" />
-                          </div>
-                          <div>
-                            <h3 className="font-bold text-slate-900 text-base leading-snug">
-                              Archival Photo Gallery
-                            </h3>
-                            <p className="text-xs text-slate-500">
-                              Visual documentation of conferences, ceremonies, and field excursions
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => handleOpenGalleryModal()}
-                        className="px-3.5 py-2 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-semibold transition flex items-center gap-2 shadow-xs cursor-pointer shrink-0 self-start sm:self-auto"
-                      >
-                        <Plus className="w-4 h-4" />
-                        <span>Upload Photograph</span>
-                      </button>
-                    </div>
-
-                    {/* Category Filter Toolbar */}
-                    <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
-                      <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
-                        {Array.from(
-                          new Set([
-                            'all',
-                            ...galleryList.map((g) => g.category).filter(Boolean),
-                          ])
-                        ).map(
-                          (cat) => (
-                            <button
-                              key={cat}
-                              type="button"
-                              onClick={() => setCategoryFilter(cat)}
-                              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 cursor-pointer ${
-                                categoryFilter.toLowerCase() === cat.toLowerCase()
-                                  ? 'bg-primary text-white shadow-xs'
-                                  : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
-                              }`}
-                            >
-                              {cat === 'all' ? 'All Photos' : cat}
-                            </button>
-                          )
-                        )}
-                      </div>
-
-                      <div className="relative w-full sm:w-64">
-                        <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
-                        <input
-                          type="text"
-                          placeholder="Search photos..."
-                          value={searchQuery}
-                          onChange={(e) => setSearchQuery(e.target.value)}
-                          className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-white"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Cards Grid - Modern Professional Card Layout with Separated Image & Details */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-5 sm:gap-6">
-                      {galleryList
-                        .filter((g) => {
-                          const matchesSearch =
-                            !searchQuery ||
-                            g.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                            g.description?.toLowerCase().includes(searchQuery.toLowerCase());
-                          const matchesCategory =
-                            categoryFilter === 'all' ||
-                            g.category?.toLowerCase() === categoryFilter.toLowerCase();
-                          return matchesSearch && matchesCategory;
-                        })
-                        .map((g) => (
-                          <div
-                            key={g._id}
-                            className="group bg-white rounded-2xl overflow-hidden border border-slate-200/90 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col hover:-translate-y-1"
-                          >
-                            {/* 1. Pure Image Thumbnail Canvas - No Text Over Image */}
-                            <div
-                              onClick={() => setViewDetailModal({ type: 'gallery', data: g })}
-                              className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100 cursor-pointer"
-                            >
-                              {/* Background Cover Image */}
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={g.imageUrl}
-                                alt={g.title}
-                                loading="lazy"
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                              />
-
-                              {/* Subtle Hover Zoom Icon Only */}
-                              <div className="absolute inset-0 bg-slate-900/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
-                                <div className="w-11 h-11 rounded-full bg-white/90 backdrop-blur-md border border-white/80 flex items-center justify-center text-primary shadow-lg transform scale-75 group-hover:scale-100 transition-transform duration-300">
-                                  <ZoomIn className="w-5 h-5 text-primary" />
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* 2. Lower Content & Action Bar - Clean White Card Body */}
-                            <div className="p-4 sm:p-4.5 flex flex-col justify-between flex-1 gap-3 bg-white">
-                              {/* Title, Category & Description */}
-                              <div>
-                                <div className="flex items-center justify-between gap-2 mb-1">
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-slate-100 text-slate-700 border border-slate-200/70">
-                                    {g.category}
-                                  </span>
-                                </div>
-                                <h4
-                                  onClick={() => setViewDetailModal({ type: 'gallery', data: g })}
-                                  className="font-bold text-sm sm:text-[15px] text-slate-900 line-clamp-1 group-hover:text-primary transition-colors cursor-pointer leading-snug"
-                                  title={g.title}
-                                >
-                                  {g.title}
-                                </h4>
-                                <p className="text-xs text-slate-500 line-clamp-2 mt-1.5 leading-relaxed min-h-[34px]">
-                                  {g.description || 'Archival photograph document of the Indian Institute of Metals.'}
-                                </p>
-                              </div>
-
-                              {/* Dedicated Bottom Actions Row */}
-                              <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 mt-auto">
-                                <button
-                                  type="button"
-                                  onClick={() => setViewDetailModal({ type: 'gallery', data: g })}
-                                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-primary transition cursor-pointer"
-                                >
-                                  <Eye className="w-3.5 h-3.5 text-slate-400 group-hover:text-primary" />
-                                  <span>Preview</span>
-                                </button>
-
-                                <div className="flex items-center gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleOpenGalleryModal(g)}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-primary hover:text-white text-slate-700 text-xs font-semibold border border-slate-200/60 shadow-2xs transition cursor-pointer"
-                                    title="Edit photograph"
-                                  >
-                                    <Edit2 className="w-3.5 h-3.5" />
-                                    <span>Edit</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteGallery(g._id)}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 text-xs font-semibold border border-rose-100 shadow-2xs transition cursor-pointer"
-                                    title="Delete photograph"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                    <span>Delete</span>
-                                  </button>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* ================= TAB 7: INQUIRIES ================= */}
+                {/* ================= TAB 6: INQUIRIES ================= */}
                 {activeTab === 'inquiries' && (
                   <div className="space-y-5">
                     {/* Page Header / Action Bar */}
@@ -3449,98 +3171,6 @@ function AdminPageContent() {
         </div>
       )}
 
-      {/* ================= MODAL: GALLERY ================= */}
-      {showGalleryModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl flex flex-col gap-4 border border-slate-200">
-            <div className="flex items-center justify-between border-b pb-3">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowGalleryModal(false)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
-                  title="Return to Gallery"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Back</span>
-                </button>
-                <h3 className="font-bold text-slate-900 text-base">
-                  {editingGalleryId ? 'Edit Photograph' : 'Upload Archival Photo'}
-                </h3>
-              </div>
-              <button onClick={() => setShowGalleryModal(false)} className="text-slate-400 hover:text-slate-600">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <form onSubmit={handleSaveGallery} className="space-y-3 text-xs">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Photo Title / Caption</label>
-                <input
-                  type="text"
-                  required
-                  value={galleryForm.title}
-                  onChange={(e) => setGalleryForm({ ...galleryForm, title: e.target.value })}
-                  placeholder="e.g. 47th Foundation Day Awards Banquet"
-                  className="w-full px-3 py-2 border rounded-xl"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Category</label>
-                <select
-                  value={galleryForm.category}
-                  onChange={(e) => setGalleryForm({ ...galleryForm, category: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-xl bg-white"
-                >
-                  <option value="Chapter Gallery">Chapter Gallery</option>
-                  <option value="Symposium">Symposium</option>
-                  <option value="Foundation Day">Foundation Day</option>
-                  <option value="Lectures">Lectures</option>
-                  <option value="Field Visits">Field Visits</option>
-                  <option value="Ceremonies">Ceremonies</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Photograph</label>
-                <ImageUpload
-                  value={galleryForm.imageUrl}
-                  onChange={(url) => setGalleryForm({ ...galleryForm, imageUrl: url })}
-                  label="Select Photo"
-                  folder="/gallery"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Description (Optional)</label>
-                <textarea
-                  rows={2}
-                  value={galleryForm.description}
-                  onChange={(e) => setGalleryForm({ ...galleryForm, description: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-xl"
-                />
-              </div>
-
-              <div className="pt-3 border-t flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowGalleryModal(false)}
-                  className="px-4 py-2 border rounded-xl font-semibold hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-primary text-white rounded-xl font-semibold hover:bg-primary-container"
-                >
-                  Save Photo
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
       {/* ================= UNIVERSAL DETAIL VIEW MODAL ================= */}
       {viewDetailModal && (
         <div
@@ -3560,7 +3190,6 @@ function AdminPageContent() {
                   {viewDetailModal.type === 'inquiry' && <Mail className="w-5 h-5" />}
                   {viewDetailModal.type === 'news' && <Newspaper className="w-5 h-5" />}
                   {viewDetailModal.type === 'audit' && <ShieldCheck className="w-5 h-5" />}
-                  {viewDetailModal.type === 'gallery' && <ImageIcon className="w-5 h-5" />}
                 </div>
                 <div className="truncate">
                   <h3 className="font-bold text-slate-900 text-base leading-tight truncate">
@@ -3569,7 +3198,6 @@ function AdminPageContent() {
                     {viewDetailModal.type === 'inquiry' && `Communication: ${viewDetailModal.data.docketId}`}
                     {viewDetailModal.type === 'news' && `Circular / Gazette: ${viewDetailModal.data.circularNo || 'Notice'}`}
                     {viewDetailModal.type === 'audit' && `Security Audit Trail Event`}
-                    {viewDetailModal.type === 'gallery' && `Photograph Dossier: ${viewDetailModal.data.title}`}
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
                     {viewDetailModal.type === 'application' && 'Secretariat Membership & Chapter Transfer Scrutiny'}
@@ -3577,22 +3205,10 @@ function AdminPageContent() {
                     {viewDetailModal.type === 'inquiry' && 'Official Regional Secretariat Communication Record'}
                     {viewDetailModal.type === 'news' && 'Official Gazette Circular & Notifications'}
                     {viewDetailModal.type === 'audit' && 'System activity & modification log entry'}
-                    {viewDetailModal.type === 'gallery' && 'Archival Chapter Photograph Details & Resolution'}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                {viewDetailModal.type === 'gallery' && (
-                  <button
-                    type="button"
-                    onClick={() => setViewDetailModal(null)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-200 transition shadow-xs cursor-pointer mr-1"
-                    title="Return to Gallery"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5 text-slate-700" />
-                    <span>Back to Gallery</span>
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={() => setViewDetailModal(null)}
@@ -3987,82 +3603,12 @@ function AdminPageContent() {
                   </div>
                 </div>
               )}
-              {viewDetailModal.type === 'gallery' && (
-                <div className="p-6 space-y-5">
-                  {/* Full Image Preview - Pure Image Without Overlay Text */}
-                  <div className="aspect-[16/10] sm:aspect-[16/9] w-full rounded-xl overflow-hidden bg-stone-100 border border-slate-200">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={viewDetailModal.data.imageUrl}
-                      alt={viewDetailModal.data.title}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-
-                  <div className="flex justify-end">
-                    <a
-                      href={viewDetailModal.data.imageUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-200 transition shadow-2xs"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5 text-primary" />
-                      <span>Open Full Size</span>
-                    </a>
-                  </div>
-
-                  {/* Title & Category Details */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
-                      <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Photograph Title</span>
-                      <span className="font-bold text-slate-900 text-sm mt-0.5 block">{viewDetailModal.data.title}</span>
-                    </div>
-                    <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
-                      <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Category</span>
-                      <span className="font-bold text-primary text-sm mt-0.5 block">{viewDetailModal.data.category}</span>
-                    </div>
-                  </div>
-
-                  {viewDetailModal.data.description && (
-                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                      <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Archival Description</span>
-                      <p className="text-slate-700 text-xs sm:text-sm leading-relaxed whitespace-pre-line">
-                        {viewDetailModal.data.description}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
             </div>
 
             {/* Modal Footer */}
             <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
               <span className="text-[11px] text-slate-400 font-mono">ID: {viewDetailModal.data._id}</span>
               <div className="flex items-center gap-2">
-                {viewDetailModal.type === 'gallery' && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setViewDetailModal(null)}
-                      className="px-4 py-2 border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold transition flex items-center gap-1.5"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5 text-slate-600" />
-                      <span>Back to Gallery</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const g = viewDetailModal.data as GalleryItem;
-                        setViewDetailModal(null);
-                        handleOpenGalleryModal(g);
-                      }}
-                      className="px-4 py-2 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                      <span>Edit Photograph</span>
-                    </button>
-                  </>
-                )}
                 {viewDetailModal.type === 'member' && (
                   <button
                     type="button"
