@@ -1,6 +1,5 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import Footer from '@/components/Footer';
 import PageHeader from '@/components/PageHeader';
@@ -17,7 +16,7 @@ export default async function MembersPage({
   searchParams: Promise<{ tab?: string }>;
 }) {
   const { tab } = await searchParams;
-  if (tab === 'join') redirect('/membership');
+  if (tab === 'join') redirect('https://iim-india.net');
 
   return (
     <>
@@ -27,10 +26,15 @@ export default async function MembersPage({
           title="Members"
           intro={
             <>
-              Members of The Indian Institute of Metals attached to the Bhubaneswar Chapter. Not a member yet? See{' '}
-              <Link href="/membership" className="font-semibold text-primary hover:underline">
-                how to join
-              </Link>
+              Members of The Indian Institute of Metals attached to the Bhubaneswar Chapter. Not a member yet?{' '}
+              <a
+                href="https://iim-india.net"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-primary hover:underline"
+              >
+                Apply via IIM Head Office (iim-india.net)
+              </a>
               .
             </>
           }

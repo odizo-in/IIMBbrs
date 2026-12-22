@@ -99,12 +99,14 @@ export default function HeroCarousel() {
 
           {/* PROMINENT ACTION BUTTONS - Restored original classic colors & auto-adjusted for all screen sizes */}
           <div className="mt-5 sm:mt-7 flex flex-wrap items-center gap-3">
-            <Link
-              href="/membership"
+            <a
+              href="https://iim-india.net"
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center justify-center rounded-md bg-[#c9661f] hover:bg-[#b2571a] px-5 sm:px-6 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition-colors whitespace-nowrap cursor-pointer"
             >
               Apply for membership
-            </Link>
+            </a>
 
             <Link
               href="/events"

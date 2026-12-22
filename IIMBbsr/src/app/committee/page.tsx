@@ -121,13 +121,15 @@ export default function CommitteePage() {
               </div>
 
               <div className="flex flex-wrap sm:flex-col gap-3 shrink-0">
-                <Link
-                  href="/membership"
+                <a
+                  href="https://iim-india.net"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="px-4 py-2.5 bg-primary text-white text-xs sm:text-sm font-semibold rounded-xl hover:bg-primary-container transition shadow-xs text-center flex items-center justify-center gap-1.5"
                 >
                   <span>Join Chapter</span>
                   <ArrowRight className="w-4 h-4" />
-                </Link>
+                </a>
                 <Link
                   href="/contact"
                   className="px-4 py-2.5 bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl hover:bg-slate-200 transition text-center"

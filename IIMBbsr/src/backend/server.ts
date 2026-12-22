@@ -7,7 +7,6 @@ import connectDB from './db';
 import { Member } from './models/Member';
 import { Event } from './models/Event';
 import { NewsCircular } from './models/NewsCircular';
-import { MembershipApplication } from './models/MembershipApplication';
 import { SymposiumRegistration } from './models/SymposiumRegistration';
 import { PaperSubmission } from './models/PaperSubmission';
 import { ContactInquiry } from './models/ContactInquiry';
@@ -131,18 +130,6 @@ app.post('/api/contact', async (req: Request, res: Response) => {
       status: 'New'
     });
     res.status(201).json({ success: true, message: 'Inquiry submitted successfully', docketId, data: inquiry });
-  } catch (err: any) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
-
-// ==================== MEMBERSHIP APPLICATION ====================
-app.post('/api/membership-applications', async (req: Request, res: Response) => {
-  try {
-    await connectDB();
-    const appData = req.body;
-    const application = await MembershipApplication.create(appData);
-    res.status(201).json({ success: true, message: 'Application submitted successfully', data: application });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
   }

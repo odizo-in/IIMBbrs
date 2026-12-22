@@ -22,7 +22,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/contact', priority: 0.7, changeFrequency: 'monthly' },
     { path: '/privacy', priority: 0.5, changeFrequency: 'yearly' },
     { path: '/terms', priority: 0.5, changeFrequency: 'yearly' },
-    { path: '/membership', priority: 0.6, changeFrequency: 'monthly' },
   ];
 
   return publicRoutes.map((route) => ({

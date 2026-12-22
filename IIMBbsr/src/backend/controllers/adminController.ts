@@ -1,7 +1,6 @@
 import { NextRequest } from 'next/server';
 import connectDB from '@/backend/db';
 import { Member } from '@/backend/models/Member';
-import { MembershipApplication } from '@/backend/models/MembershipApplication';
 import { SymposiumRegistration } from '@/backend/models/SymposiumRegistration';
 import { PaperSubmission } from '@/backend/models/PaperSubmission';
 import { NewsCircular } from '@/backend/models/NewsCircular';
@@ -23,22 +22,18 @@ export async function getDashboardStats(req: NextRequest) {
       lifeMembers,
       studentMembers,
       corporateMembers,
-      pendingApplications,
       totalDelegates,
       papersInReview,
       totalCirculars,
-      recentApplications,
       recentAuditLogs,
     ] = await Promise.all([
       Member.countDocuments({ status: 'Active' }),
       Member.countDocuments({ category: 'Life Member', status: 'Active' }),
       Member.countDocuments({ category: 'Student Member', status: 'Active' }),
       Member.countDocuments({ category: 'Corporate Member', status: 'Active' }),
-      MembershipApplication.countDocuments({ verificationStatus: { $ne: 'Approved' } }),
       SymposiumRegistration.countDocuments(),
       PaperSubmission.countDocuments({ reviewStatus: { $in: ['Submitted', 'Under Review'] } }),
       NewsCircular.countDocuments({ isPublished: true }),
-      MembershipApplication.find().sort({ createdAt: -1 }).limit(5),
       AuditLog.find().sort({ createdAt: -1 }).limit(10),
     ]);
 
@@ -51,12 +46,10 @@ export async function getDashboardStats(req: NextRequest) {
           corporateMembers,
           otherMembers: totalMembers - (lifeMembers + studentMembers + corporateMembers),
         },
-        pendingScrutiny: pendingApplications,
         ahssDelegates: totalDelegates,
         papersInReview,
         totalCirculars,
       },
-      recentApplications,
       recentAuditLogs,
     });
   } catch (err: unknown) {

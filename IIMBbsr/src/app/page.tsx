@@ -289,12 +289,14 @@ export default function HomePage() {
               </p>
             </div>
             <div className="lg:col-span-5 flex flex-wrap gap-3 lg:justify-end">
-              <Link
-                href="/membership"
+              <a
+                href="https://iim-india.net"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center rounded-md bg-[#c9661f] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#b2571a] transition-colors"
               >
                 How to join
-              </Link>
+              </a>
               <Link
                 href="/contact"
                 className="inline-flex items-center rounded-md border border-white/30 px-6 py-3.5 text-sm font-semibold text-white hover:border-white/70 hover:bg-white/5 transition-colors"

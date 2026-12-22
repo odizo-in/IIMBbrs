@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import SocialLinksBar from '@/components/SocialLinks';
 
-const LINKS = [
+const LINKS: Array<{ href: string; label: string; external?: boolean }> = [
   { href: '/about', label: 'About' },
   { href: '/committee', label: 'Committee' },
   { href: '/events', label: 'Events' },
@@ -11,7 +11,7 @@ const LINKS = [
   { href: '/student-chapters', label: 'Student chapters' },
   { href: '/gallery', label: 'Photographs' },
   { href: '/members', label: 'Members' },
-  { href: '/membership', label: 'Membership' },
+  { href: 'https://iim-india.net', label: 'Membership', external: true },
   { href: '/contact', label: 'Contact' },
 ];
 
@@ -38,9 +38,20 @@ export default function Footer() {
             <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-[14px]">
               {LINKS.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="hover:text-white">
-                    {l.label}
-                  </Link>
+                  {l.external ? (
+                    <a
+                      href={l.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-white"
+                    >
+                      {l.label}
+                    </a>
+                  ) : (
+                    <Link href={l.href} className="hover:text-white">
+                      {l.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
