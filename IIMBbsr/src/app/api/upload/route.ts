@@ -1,13 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
-import {
-  getGalleryFolder,
-  getUploadsFolder,
-  deleteLocalPublicFileByUrl,
-} from '@/backend/utils/localGallery';
 
 export const dynamic = 'force-dynamic';
+
+function getUploadsFolder(): string {
+  const directPublic = path.join(process.cwd(), 'public');
+  if (fs.existsSync(directPublic)) {
+    return path.join(directPublic, 'uploads');
+  }
+  const workspacePublic = path.join(process.cwd(), 'IIMBbsr', 'public');
+  if (fs.existsSync(workspacePublic)) {
+    return path.join(workspacePublic, 'uploads');
+  }
+  return path.join(directPublic, 'uploads');
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -31,31 +38,20 @@ export async function POST(req: NextRequest) {
       ? customName.replace(/[^a-zA-Z0-9.-]/g, '_')
       : `${Date.now()}-${safeBaseName}`;
 
-    const cleanFolder = rawFolder
+    const subFolder = rawFolder
       .trim()
       .replace(/\\/g, '/')
-      .replace(/^\/+|\/+$/g, '')
-      .replace(/\.\./g, '');
+      .replace(/\.\./g, '')
+      .split('/')
+      .map((seg) => seg.replace(/[^a-zA-Z0-9_-]/g, ''))
+      .filter(Boolean)
+      .join('/');
 
-    let targetDir: string;
-    let publicUrl: string;
-
-    if (cleanFolder.toLowerCase() === 'gallery') {
-      targetDir = getGalleryFolder();
-      publicUrl = `/gallery/${encodeURIComponent(fileName)}`;
-    } else {
-      const subFolder = cleanFolder
-        .split('/')
-        .map((seg) => seg.replace(/[^a-zA-Z0-9_-]/g, ''))
-        .filter(Boolean)
-        .join('/');
-      targetDir = subFolder
-        ? path.join(getUploadsFolder(), subFolder)
-        : getUploadsFolder();
-      publicUrl = subFolder
-        ? `/uploads/${subFolder}/${encodeURIComponent(fileName)}`
-        : `/uploads/${encodeURIComponent(fileName)}`;
-    }
+    const uploadsRoot = getUploadsFolder();
+    const targetDir = subFolder ? path.join(uploadsRoot, subFolder) : uploadsRoot;
+    const publicUrl = subFolder
+      ? `/uploads/${subFolder}/${encodeURIComponent(fileName)}`
+      : `/uploads/${encodeURIComponent(fileName)}`;
 
     await fs.promises.mkdir(targetDir, { recursive: true });
     await fs.promises.writeFile(path.join(targetDir, fileName), buffer);
@@ -102,13 +98,32 @@ export async function DELETE(req: NextRequest) {
       );
     }
 
-    const deleted = deleteLocalPublicFileByUrl(targetUrl);
-    if (!deleted) {
+    let decodedPath: string;
+    try {
+      decodedPath = decodeURIComponent(targetUrl.trim());
+    } catch {
+      decodedPath = targetUrl.trim();
+    }
+
+    if (!decodedPath.startsWith('/uploads/')) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid upload file path' },
+        { status: 400 }
+      );
+    }
+
+    const uploadsRoot = path.resolve(getUploadsFolder());
+    const relPath = decodedPath.slice('/uploads/'.length);
+    const targetPath = path.resolve(uploadsRoot, relPath);
+
+    if (!targetPath.startsWith(uploadsRoot + path.sep) || !fs.existsSync(targetPath)) {
       return NextResponse.json(
         { success: false, error: 'Local file not found or invalid path' },
         { status: 404 }
       );
     }
+
+    await fs.promises.unlink(targetPath);
 
     return NextResponse.json({
       success: true,

@@ -111,20 +111,6 @@ app.get('/api/news', async (req: Request, res: Response) => {
   }
 });
 
-// ==================== GALLERY ROUTES ====================
-app.get('/api/gallery', async (req: Request, res: Response) => {
-  try {
-    await connectDB();
-    const { category } = req.query;
-    const filter: any = {};
-    if (category && category !== 'All') filter.category = category;
-    const items = await GalleryItem.find(filter).sort({ date: -1 });
-    res.json({ success: true, count: items.length, data: items });
-  } catch (err: any) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
-
 // ==================== CONTACT / INQUIRY ====================
 app.post('/api/contact', async (req: Request, res: Response) => {
   try {

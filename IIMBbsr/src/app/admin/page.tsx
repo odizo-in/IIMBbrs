@@ -2568,7 +2568,7 @@ function AdminPageContent() {
                             key={g._id}
                             className="group bg-white rounded-2xl overflow-hidden border border-slate-200/90 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col hover:-translate-y-1"
                           >
-                            {/* 1. Image Thumbnail Canvas - 100% Crisp Visible Image */}
+                            {/* 1. Pure Image Thumbnail Canvas - No Text Over Image */}
                             <div
                               onClick={() => setViewDetailModal({ type: 'gallery', data: g })}
                               className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100 cursor-pointer"
@@ -2579,40 +2579,26 @@ function AdminPageContent() {
                                 src={g.imageUrl}
                                 alt={g.title}
                                 loading="lazy"
-                                className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500 ease-out"
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                               />
 
-                              {/* Light Hover Overlay with LightGallery Zoom Icon */}
-                              <div className="absolute inset-0 bg-slate-900/20 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
+                              {/* Subtle Hover Zoom Icon Only */}
+                              <div className="absolute inset-0 bg-slate-900/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
                                 <div className="w-11 h-11 rounded-full bg-white/90 backdrop-blur-md border border-white/80 flex items-center justify-center text-primary shadow-lg transform scale-75 group-hover:scale-100 transition-transform duration-300">
                                   <ZoomIn className="w-5 h-5 text-primary" />
                                 </div>
-                              </div>
-
-                              {/* Top Bar: Category Pill & Quick View Eye Button */}
-                              <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2 z-10 pointer-events-none">
-                                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase bg-white/90 backdrop-blur-md text-slate-800 border border-white/60 shadow-xs">
-                                  {g.category}
-                                </span>
-
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setViewDetailModal({ type: 'gallery', data: g });
-                                  }}
-                                  className="pointer-events-auto inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/90 backdrop-blur-md text-slate-700 hover:text-primary hover:bg-white border border-white/60 shadow-xs transition-all cursor-pointer"
-                                  title="View full photograph"
-                                >
-                                  <Eye className="w-3.5 h-3.5" />
-                                </button>
                               </div>
                             </div>
 
                             {/* 2. Lower Content & Action Bar - Clean White Card Body */}
                             <div className="p-4 sm:p-4.5 flex flex-col justify-between flex-1 gap-3 bg-white">
-                              {/* Title & Description */}
+                              {/* Title, Category & Description */}
                               <div>
+                                <div className="flex items-center justify-between gap-2 mb-1">
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-slate-100 text-slate-700 border border-slate-200/70">
+                                    {g.category}
+                                  </span>
+                                </div>
                                 <h4
                                   onClick={() => setViewDetailModal({ type: 'gallery', data: g })}
                                   className="font-bold text-sm sm:text-[15px] text-slate-900 line-clamp-1 group-hover:text-primary transition-colors cursor-pointer leading-snug"
@@ -4003,24 +3989,22 @@ function AdminPageContent() {
               )}
               {viewDetailModal.type === 'gallery' && (
                 <div className="p-6 space-y-5">
-                  {/* Full Image Preview - Full Cover */}
-                  <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full rounded-xl overflow-hidden bg-stone-100 border border-slate-200">
+                  {/* Full Image Preview - Pure Image Without Overlay Text */}
+                  <div className="aspect-[16/10] sm:aspect-[16/9] w-full rounded-xl overflow-hidden bg-stone-100 border border-slate-200">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={viewDetailModal.data.imageUrl}
                       alt={viewDetailModal.data.title}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute top-3 left-3">
-                      <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/85 text-slate-800 border border-white/60 backdrop-blur-md shadow-xs">
-                        {viewDetailModal.data.category}
-                      </span>
-                    </div>
+                  </div>
+
+                  <div className="flex justify-end">
                     <a
                       href={viewDetailModal.data.imageUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/85 hover:bg-white text-slate-800 text-xs font-semibold backdrop-blur-md border border-white/60 transition shadow-xs"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-200 transition shadow-2xs"
                     >
                       <ExternalLink className="w-3.5 h-3.5 text-primary" />
                       <span>Open Full Size</span>

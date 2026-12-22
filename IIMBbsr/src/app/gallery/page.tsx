@@ -1,6 +1,9 @@
 import React from 'react';
 import GalleryGrid from '@/components/GalleryGrid';
 import Footer from '@/components/Footer';
+import { getPublicGalleryItems } from '@/lib/publicGallery';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Visual Repository & Photographic Chronicle | IIM Bhubaneswar',
@@ -9,10 +12,12 @@ export const metadata = {
 };
 
 export default function GalleryPage() {
+  const items = getPublicGalleryItems();
+
   return (
     <>
       <main className="w-full pt-24 sm:pt-28 lg:pt-28 bg-surface min-h-screen">
-        <GalleryGrid />
+        <GalleryGrid initialItems={items} />
       </main>
       <Footer />
     </>

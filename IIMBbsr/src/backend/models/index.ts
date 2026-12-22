@@ -6,5 +6,4 @@ export { PaperSubmission, type IPaperSubmission } from './PaperSubmission';
 export { Event, type IEvent, type IEventSpeaker } from './Event';
 export { NewsCircular, type INewsCircular } from './NewsCircular';
 export { ContactInquiry, type IContactInquiry } from './ContactInquiry';
-export { GalleryItem, type IGalleryItem } from './GalleryItem';
 export { AuditLog, type IAuditLog } from './AuditLog';

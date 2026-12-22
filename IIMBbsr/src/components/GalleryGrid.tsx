@@ -30,15 +30,19 @@ export interface GalleryItemData {
 }
 
 interface GalleryGridProps {
+  initialItems: GalleryItemData[];
   initialSelectedId?: string;
 }
 
-export default function GalleryGrid({ initialSelectedId }: GalleryGridProps) {
+export default function GalleryGrid({ initialItems, initialSelectedId }: GalleryGridProps) {
   const router = useRouter();
-  const [items, setItems] = useState<GalleryItemData[]>([]);
-  const [loading, setLoading] = useState(true);
+  const items = initialItems;
   const [category, setCategory] = useState('All');
-  const [selectedItem, setSelectedItem] = useState<GalleryItemData | null>(null);
+  const [selectedItem, setSelectedItem] = useState<GalleryItemData | null>(() =>
+    initialSelectedId
+      ? initialItems.find((i) => i._id === initialSelectedId) || null
+      : null
+  );
   const [copiedLink, setCopiedLink] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -46,20 +50,11 @@ export default function GalleryGrid({ initialSelectedId }: GalleryGridProps) {
   const thumbnailStripRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fetch('/api/gallery')
-      .then((r) => r.json())
-      .then((json) => {
-        if (json.success && Array.isArray(json.data)) {
-          setItems(json.data);
-          if (initialSelectedId) {
-            const found = json.data.find((i: GalleryItemData) => i._id === initialSelectedId);
-            if (found) setSelectedItem(found);
-          }
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [initialSelectedId]);
+    if (initialSelectedId) {
+      const found = items.find((i) => i._id === initialSelectedId) || null;
+      setSelectedItem(found);
+    }
+  }, [initialSelectedId, items]);
 
   const categories = ['All', ...Array.from(new Set(items.map((i) => i.category)))];
   const shown = category === 'All' ? items : items.filter((i) => i.category === category);
@@ -210,73 +205,36 @@ export default function GalleryGrid({ initialSelectedId }: GalleryGridProps) {
       </PageHeader>
 
       <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
-        {loading ? (
-          <p className="text-sm text-slate-500">Loading…</p>
-        ) : shown.length === 0 ? (
+        {shown.length === 0 ? (
           <EmptyState>No photographs have been added yet.</EmptyState>
         ) : (
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.map((item) => {
-              const formattedDate = item.eventDate
-                ? new Date(item.eventDate).toLocaleDateString('en-GB', {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                  })
-                : null;
+            {shown.map((item) => (
+              <li key={item._id} className="h-full">
+                <button
+                  type="button"
+                  onClick={() => handleOpenPhoto(item)}
+                  aria-label={item.title}
+                  className="group relative block w-full aspect-[4/3] overflow-hidden rounded-2xl bg-stone-100 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200/80 hover:-translate-y-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  {/* Pure Full-Bleed Image Without Any Text Overlay */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
 
-              return (
-                <li key={item._id} className="h-full">
-                  <button
-                    type="button"
-                    onClick={() => handleOpenPhoto(item)}
-                    className="group relative block w-full aspect-[4/3] overflow-hidden rounded-2xl bg-stone-100 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200/80 hover:-translate-y-1 text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary"
-                  >
-                    {/* Background Image */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.imageUrl}
-                      alt={item.title}
-                      loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
-                    />
-
-                    {/* Soft Lower Gradient Overlay - Light & Non-intrusive */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
-
-                    {/* Center LightGallery Zoom Icon (Fades in on hover) */}
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-                      <div className="w-12 h-12 rounded-full bg-white/85 backdrop-blur-md border border-white/60 flex items-center justify-center text-slate-900 shadow-xl opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300">
-                        <ZoomIn className="w-5 h-5 text-primary" />
-                      </div>
+                  {/* Subtle Center Zoom Icon on Hover Only */}
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div className="w-11 h-11 rounded-full bg-white/85 backdrop-blur-md border border-white/60 flex items-center justify-center shadow-lg opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300">
+                      <ZoomIn className="w-5 h-5 text-primary" />
                     </div>
-
-                    {/* Top Overlay: Category Badge */}
-                    <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 z-10">
-                      {item.category && (
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-white/85 backdrop-blur-md text-slate-800 border border-white/60 shadow-xs">
-                          {item.category}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Bottom Content: Title & Event Date on Top of the Image */}
-                    <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 z-10 flex flex-col justify-end">
-                      <h3 className="text-base sm:text-[17px] font-bold text-white leading-snug drop-shadow-sm group-hover:text-amber-200 transition-colors line-clamp-2">
-                        {item.title}
-                      </h3>
-
-                      {formattedDate && (
-                        <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-stone-200 drop-shadow-xs">
-                          <Calendar className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                          <span>{formattedDate}</span>
-                        </p>
-                      )}
-                    </div>
-                  </button>
-                </li>
-              );
-            })}
+                  </div>
+                </button>
+              </li>
+            ))}
           </ul>
         )}
       </div>
