@@ -13,11 +13,8 @@ import {
   Sparkles,
   UserCheck,
   FileText,
-  CheckCircle2,
   ChevronRight,
-  Share2,
 } from 'lucide-react';
-import { chapterActivities } from '@/data/chapterActivities';
 
 export interface EventSpeaker {
   name: string;
@@ -42,26 +39,6 @@ export interface EventItemData {
   brochurePdfUrl?: string;
 }
 
-// Fallback banner images from verified metallurgical photography in repository
-const FALLBACK_BANNERS = [
-  '/assets/images/photos/steel-making-pour.jpg',
-  '/assets/images/photos/rourkela-steel-melting-shop.jpg',
-  '/assets/images/photos/iron-ore-washing-odisha.jpg',
-  '/assets/images/photos/pearlite-micrograph.jpg',
-];
-
-// Fallback events from chapter activities when database is offline
-const FALLBACK_EVENTS: EventItemData[] = chapterActivities.map((a, i) => ({
-  _id: `activity-${i}`,
-  title: a.title,
-  eventType: 'Chapter Activity',
-  eventDate: `${a.date}T09:00:00Z`,
-  venue: a.venue || 'CSIR-IMMT, Bhubaneswar',
-  description: a.detail,
-  status: 'Completed',
-  bannerImage: FALLBACK_BANNERS[i % FALLBACK_BANNERS.length],
-}));
-
 function formatDateParts(iso: string) {
   const d = new Date(iso);
   const day = d.getDate();
@@ -72,7 +49,7 @@ function formatDateParts(iso: string) {
 }
 
 export default function EventsList() {
-  const [events, setEvents] = useState<EventItemData[]>(FALLBACK_EVENTS);
+  const [events, setEvents] = useState<EventItemData[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'upcoming' | 'workshops' | 'lectures' | 'past'>('all');
@@ -81,15 +58,8 @@ export default function EventsList() {
     fetch('/api/events')
       .then((r) => r.json())
       .then((json) => {
-        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-          // Assign fallback banners to any event lacking an image
-          const enriched = json.data.map((ev: EventItemData, idx: number) => ({
-            ...ev,
-            bannerImage: ev.bannerImage && ev.bannerImage.trim() !== ''
-              ? ev.bannerImage
-              : FALLBACK_BANNERS[idx % FALLBACK_BANNERS.length],
-          }));
-          setEvents(enriched);
+        if (json.success && Array.isArray(json.data)) {
+          setEvents(json.data);
         }
       })
       .catch((err) => console.error('Failed to load events:', err))
@@ -180,17 +150,23 @@ export default function EventsList() {
           <section className="w-full">
             <div className="relative overflow-hidden rounded-3xl bg-slate-950 text-white shadow-xl border border-slate-800 group">
               <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[380px] lg:min-h-[420px]">
-                {/* Hero Banner Visual with Fallback and Smooth Overlay */}
+                {/* Hero Banner Visual */}
                 <div className="lg:col-span-7 relative h-64 sm:h-80 lg:h-full bg-slate-900 overflow-hidden">
-                  <Image
-                    src={featuredEvent.bannerImage || FALLBACK_BANNERS[0]}
-                    alt={featuredEvent.title}
-                    fill
-                    unoptimized
-                    priority
-                    className="object-cover object-center group-hover:scale-105 transition-transform duration-700 opacity-90"
-                    sizes="(max-width: 1024px) 100vw, 60vw"
-                  />
+                  {featuredEvent.bannerImage ? (
+                    <Image
+                      src={featuredEvent.bannerImage}
+                      alt={featuredEvent.title}
+                      fill
+                      unoptimized
+                      priority
+                      className="object-cover object-center group-hover:scale-105 transition-transform duration-700 opacity-90"
+                      sizes="(max-width: 1024px) 100vw, 60vw"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 flex items-center justify-center">
+                      <Calendar className="w-20 h-20 text-white/10" />
+                    </div>
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-slate-950/30 lg:to-slate-950" />
                   
                   {/* Floating Date Chip on Banner */}
@@ -241,15 +217,13 @@ export default function EventsList() {
 
                   {/* Actions */}
                   <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-slate-800">
-                    {!featuredEvent._id.startsWith('activity-') && (
-                      <Link
-                        href={`/events/${featuredEvent._id}`}
-                        className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs sm:text-sm font-bold transition shadow-md flex items-center gap-2 cursor-pointer"
-                      >
-                        <span>View Event Dossier</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </Link>
-                    )}
+                    <Link
+                      href={`/events/${featuredEvent._id}`}
+                      className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs sm:text-sm font-bold transition shadow-md flex items-center gap-2 cursor-pointer"
+                    >
+                      <span>View Event Dossier</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
                     {featuredEvent.registrationUrl && featuredEvent.status === 'Upcoming' && (
                       <a
                         href={featuredEvent.registrationUrl}
@@ -330,29 +304,34 @@ export default function EventsList() {
         ) : filteredEvents.length === 0 ? (
           <div className="py-20 text-center bg-white rounded-3xl border border-dashed border-slate-300 p-8 flex flex-col items-center justify-center">
             <UserCheck className="w-12 h-12 text-slate-300 mb-3" />
-            <h3 className="text-base font-bold text-slate-800">No Events Found</h3>
+            <h3 className="text-base font-bold text-slate-800">
+              {events.length === 0 ? 'No Events Published Yet' : 'No Events Found'}
+            </h3>
             <p className="text-xs text-slate-500 mt-1 max-w-sm">
-              {searchQuery
+              {events.length === 0
+                ? 'No events have been added by the Chapter Secretariat yet. New events will appear here once published from the Admin console.'
+                : searchQuery
                 ? `No event matching "${searchQuery}". Try different keywords.`
                 : 'No event records match the selected category filter.'}
             </p>
-            <button
-              onClick={() => {
-                setSearchQuery('');
-                setSelectedFilter('all');
-              }}
-              className="mt-4 px-4 py-2 bg-primary text-white rounded-xl text-xs font-semibold hover:bg-primary-container transition cursor-pointer"
-            >
-              Reset Filters
-            </button>
+            {events.length > 0 && (
+              <button
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedFilter('all');
+                }}
+                className="mt-4 px-4 py-2 bg-primary text-white rounded-xl text-xs font-semibold hover:bg-primary-container transition cursor-pointer"
+              >
+                Reset Filters
+              </button>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-            {filteredEvents.map((ev, idx) => {
+            {filteredEvents.map((ev) => {
               const dateParts = formatDateParts(ev.eventDate);
               const isUpcoming = ev.status === 'Upcoming' || ev.status === 'Ongoing';
-              const banner = ev.bannerImage || FALLBACK_BANNERS[idx % FALLBACK_BANNERS.length];
-              const linkable = !ev._id.startsWith('activity-');
+              const banner = ev.bannerImage?.trim() || '';
 
               return (
                 <article
@@ -361,14 +340,20 @@ export default function EventsList() {
                 >
                   {/* Banner Image Frame with Badges */}
                   <div className="relative aspect-video w-full overflow-hidden bg-slate-900 shrink-0">
-                    <Image
-                      src={banner}
-                      alt={ev.title}
-                      fill
-                      unoptimized
-                      className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    />
+                    {banner ? (
+                      <Image
+                        src={banner}
+                        alt={ev.title}
+                        fill
+                        unoptimized
+                        className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 flex items-center justify-center">
+                        <Calendar className="w-12 h-12 text-white/15" />
+                      </div>
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-black/30" />
 
                     {/* Top Badges Overlay */}
@@ -402,13 +387,9 @@ export default function EventsList() {
                   <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                     <div className="space-y-2.5">
                       <h3 className="text-base font-bold text-slate-900 group-hover:text-primary transition-colors leading-snug line-clamp-2">
-                        {linkable ? (
-                          <Link href={`/events/${ev._id}`} className="hover:underline">
-                            {ev.title}
-                          </Link>
-                        ) : (
-                          ev.title
-                        )}
+                        <Link href={`/events/${ev._id}`} className="hover:underline">
+                          {ev.title}
+                        </Link>
                       </h3>
 
                       <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
@@ -432,17 +413,13 @@ export default function EventsList() {
 
                     {/* Card Actions Footer */}
                     <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                      {linkable ? (
-                        <Link
-                          href={`/events/${ev._id}`}
-                          className="text-xs font-bold text-primary hover:text-primary-container flex items-center gap-1 group/btn"
-                        >
-                          <span>Event Details</span>
-                          <ChevronRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
-                        </Link>
-                      ) : (
-                        <span className="text-[11px] font-medium text-slate-400">Chapter Archive Record</span>
-                      )}
+                      <Link
+                        href={`/events/${ev._id}`}
+                        className="text-xs font-bold text-primary hover:text-primary-container flex items-center gap-1 group/btn"
+                      >
+                        <span>Event Details</span>
+                        <ChevronRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
+                      </Link>
 
                       <div className="flex items-center gap-2">
                         {ev.registrationUrl && isUpcoming && (
