@@ -7,7 +7,6 @@ export function generateStaticParams() {
     { tab: 'applications' },
     { tab: 'events' },
     { tab: 'news' },
-    { tab: 'gallery' },
     { tab: 'inquiries' },
   ];
 }

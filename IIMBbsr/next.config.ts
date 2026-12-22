@@ -75,7 +75,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
-        source: '/admin.:tab(overview|members|applications|events|news|gallery|inquiries)',
+        source: '/admin.:tab(overview|members|applications|events|news|inquiries)',
         destination: '/admin/:tab',
       },
     ];

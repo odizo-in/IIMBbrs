@@ -7,7 +7,6 @@ import connectDB from './db';
 import { Member } from './models/Member';
 import { Event } from './models/Event';
 import { NewsCircular } from './models/NewsCircular';
-import { GalleryItem } from './models/GalleryItem';
 import { MembershipApplication } from './models/MembershipApplication';
 import { SymposiumRegistration } from './models/SymposiumRegistration';
 import { PaperSubmission } from './models/PaperSubmission';
