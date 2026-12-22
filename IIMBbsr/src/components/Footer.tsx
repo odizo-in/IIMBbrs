@@ -67,28 +67,21 @@ export default function Footer() {
               <br />
               Bhubaneswar 751013, Odisha
             </p>
-            <div className="mt-4 space-y-2.5">
+            <div className="mt-3 flex flex-col gap-1.5">
               <a
                 href="tel:+918847834015"
                 className="inline-flex items-center gap-2 text-stone-300 hover:text-white transition-colors"
               >
-                <Phone className="w-4 h-4 text-[#f4be55] shrink-0" />
+                <Phone className="w-4 h-4 text-stone-400 shrink-0" />
                 <span>+91 88478 34015</span>
               </a>
 
               <a
-                href="mailto:iimbhubaneswarchapter@gmail.com"
-                className="flex items-start gap-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 px-3.5 py-2.5 transition-colors group"
+                href="mailto:contact@iimbhubaneswar.in"
+                className="inline-flex items-center gap-2 text-stone-300 hover:text-white transition-colors break-all"
               >
-                <Mail className="w-4 h-4 text-[#f4be55] shrink-0 mt-0.5" />
-                <div className="min-w-0">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-400">
-                    Contact at IIMBbsr
-                  </span>
-                  <span className="block text-[13px] font-medium text-white group-hover:text-[#f4be55] transition-colors break-words">
-                    iimbhubaneswarchapter@gmail.com
-                  </span>
-                </div>
+                <Mail className="w-4 h-4 text-stone-400 shrink-0" />
+                <span>contact@iimbhubaneswar.in</span>
               </a>
             </div>
           </address>
